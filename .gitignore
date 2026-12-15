@@ -1,0 +1,7 @@
+emp_env/
+__pycache__/
+*.py[cod]
+staticfiles/
+db.sqlite3
+.env
+.env.local

@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-white p-2 rounded-circle shadow-sm me-3">
+                <i class="fa-solid fa-wand-magic-sparkles fa-2x text-primary"></i>
+            </div>
+            <div>
+                <h4 class="fw-bold mb-1">AI Prediction Engine</h4>
+                <p class="text-muted m-0">Input employee details to calculate flight risk.</p>
+            </div>
+        </div>
+
+        {% if prediction %} <!--this is the pop up page which shows the prediction result-->
+        <div class="card mb-4 border-0 shadow-sm overflow-hidden">
+            <div class="card-body p-0 d-flex">
+                <!--the side box with tick or amber color-->
+                <div class="p-4 d-flex align-items-center justify-content-center 
+                    {% if 'Likely' in prediction or 'leave' in prediction or 'Leave' in prediction %}bg-warning
+                    {% elif 'Yes' in prediction or 'yes' in prediction or prediction == '1' or prediction == 1 %}bg-danger
+                    {% else %}bg-success{% endif %} text-white" style="width: 100px;">
+            
+                    <i class="fa-solid 
+                        {% if 'Likely' in prediction or 'leave' in prediction or 'Leave' in prediction or 'Yes' in prediction or 'yes' in prediction or prediction == '1' or prediction == 1 %}fa-triangle-exclamation
+                        {% else %}fa-check-circle{% endif %} fa-3x"></i>
+                </div>
+                <!--output details-->
+                <div class="p-4 flex-grow-1 bg-white">
+                    <h4 class="fw-bold 
+                        {% if 'Likely' in prediction or 'leave' in prediction or 'Leave' in prediction %}text-warning
+                        {% elif 'Yes' in prediction or 'yes' in prediction or prediction == '1' or prediction == 1 %}text-danger
+                        {% else %}text-success{% endif %}">
+                        Result: {{ prediction }}
+                    </h4>
+                    <p class="mb-0 text-muted">
+                        Based on the analysis, this employee has a <strong class="text-dark">{{ probability|default:0 }}%</strong> probability of leaving the organization.
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card p-5 border-0 shadow-lg">
+            <form method="POST">
+                {% csrf_token %}
+                
+                <h5 class="fw-bold text-muted mb-4 text-uppercase small">Personal Information</h5>
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">id</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-id-badge text-muted"></i></span>
+                            <input type="number" name="emp_id" class="form-control border-start-0 ps-0" required min="0" max="5000" placeholder="e.g. 101"
+                                   value="{{ selected_values.emp_id|default:'N/A' }}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">Age</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-cake-candles text-muted"></i></span>
+                            <input type="number" name="Age" class="form-control border-start-0 ps-0" required min="18" max="100" placeholder="e.g. 35"
+                                   value="{{ selected_values.Age|default:'' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">Marital Status</label>
+                        <select name="MaritalStatus" class="form-select">
+                            {% for status in options.marital_statuses %}
+                                <option value="{{ status }}" {% if selected_values.MaritalStatus == status %}selected{% endif %}>{{ status }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">Distance From Home</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-route text-muted"></i></span>
+                            <input type="number" name="DistanceFromHome" class="form-control border-start-0 ps-0" required min="0" max="100" placeholder="e.g. 35km"
+                                   value="{{ selected_values.DistanceFromHome|default:'' }}">
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4 text-muted opacity-25">   <!--this line makes two section-->
+
+                <h5 class="fw-bold text-muted mb-4 text-uppercase small">Job Details</h5>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">OverTime</label>
+                        <select name="OverTime" class="form-select">
+                            <option value="Yes" {% if selected_values.OverTime == 'Yes' %}selected{% endif %}>Yes</option>
+                            <option value="No" {% if selected_values.OverTime == 'No' %}selected{% endif %}>No</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">JobRole</label>
+                        <select name="JobRole" class="form-select">
+                            {% for title in options.titles %}
+                                <option value="{{ title }}" {% if selected_values.JobRole == title %}selected{% endif %}>{{ title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">Monthly Income</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-dollar-sign"></i></span>
+                            <input type="number" name="MonthlyIncome" class="form-control border-start-0 ps-0" required min="2000" max="1000000" placeholder="e.g. 50000"
+                                   value="{{ selected_values.MonthlyIncome|default:'' }}">
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">Stock Option Level</label>
+                        <select name="StockOptionLevel" class="form-select">
+                            {% for level in options.levels %}
+                                <option value="{{ level }}" {% if selected_values.StockOptionLevel == level %}selected{% endif %}>{{ level }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">Years of Service</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-hourglass-half text-muted"></i></span>
+                            <input type="number" name="TotalWorkingYears" class="form-control border-start-0 ps-0" required min="0" max="60" placeholder="e.g. 5"
+                                   value="{{ selected_values.TotalWorkingYears|default:'' }}">
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">Years in Current Role</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-hourglass-half text-muted"></i></span>
+                            <input type="number" name="YearsInCurrentRole" class="form-control border-start-0 ps-0" required min="0" max="40" placeholder="e.g. 5 Years"
+                                   value="{{ selected_values.YearsInCurrentRole|default:'' }}">
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">Years with Current Manager</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-hourglass-half text-muted"></i></span>
+                            <input type="number" name="YearsWithCurrManager" class="form-control border-start-0 ps-0" required min="0" max="60" placeholder="e.g. 5 Years"
+                                   value="{{ selected_values.YearsWithCurrManager|default:'' }}">
+                        </div>
+                    </div>
+
+                    
+                </div>
+
+                <hr class="my-4 text-muted opacity-25">   <!--this line makes two section-->
+
+                <!--new section for ratings and trining details-->
+                <h5 class="fw-bold text-muted mb-4 text-uppercase small">Ratings and Training Details</h5>
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">Job Environment Satisfaction</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-star text-muted"></i></span>
+                            <input type="number" name="EnvironmentSatisfaction" class="form-control border-start-0 ps-0" required min="0" max="5" placeholder="0 - 5"
+                                   value="{{ selected_values.EnvironmentSatisfaction|default:'' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">Job Satisfaction</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-star text-muted"></i></span>
+                            <input type="number" name="JobSatisfaction" class="form-control border-start-0 ps-0" required min="0" max="5" placeholder="0 - 5"
+                                   value="{{ selected_values.JobSatisfaction|default:'' }}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">Work-Life Balance</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-star text-muted"></i></span>
+                            <input type="number" name="WorkLifeBalance" class="form-control border-start-0 ps-0" required min="0" max="5" placeholder="0 - 5"
+                                   value="{{ selected_values.WorkLifeBalance|default:'' }}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">Training Times Last Year</label>
+                        <select name="TrainingTimesLastYear" class="form-select">
+                            {% for each in options.times %}
+                                <option value="{{ each }}" {% if selected_values.TrainingTimesLastYear == each %}selected{% endif %}>{{ each }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+
+
+                </div>
+
+                <div class="mt-3 text-end">    <!--the prediciton button-->
+                    <button type="submit" class="btn btn-primary btn-lg px-3 shadow-sm">
+                        <i class="fa-solid fa-bolt me-2"></i> Run Prediction
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

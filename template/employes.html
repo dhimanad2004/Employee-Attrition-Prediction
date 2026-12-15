@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h4 class="fw-bold">Prediction History</h4>
+    <span class="badge bg-white text-dark shadow-sm py-2 px-3 border rounded-pill">
+        <i class="fa-solid fa-users me-1"></i> Total: {{ historical_data|length }}
+    </span>
+</div>
+
+
+
+<!-- Filters -->
+<div class="card p-4 mb-4 border-0 shadow-sm">
+    <form method="GET" class="row g-3">
+    <!--filter -->
+        <div class="col-md-3">
+            <select name="status" class="form-select bg-light" onchange="this.form.submit()">
+                <option value="" {% if not status_filter %}selected{% endif %}>All Statuses</option>
+                <option value="The Employee Likely to Leave" {% if status_filter == 'The Employee Likely to Leave' %}selected{% endif %}>likely Leave</option>
+                <option value="the Employee May Stay" {% if status_filter == 'the Employee May Stay' %}selected{% endif %}>May Stay</option>
+            </select>
+        </div>
+        <!--search field-->
+        <div class="col-md-7">
+            <div class="input-group">
+                <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                <input type="text" name="search" class="form-control bg-light border-start-0 ps-0" 
+                       placeholder="Search by Department..." value="{{ search_query }}">
+            </div>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100 fw-bold">Filter Results</button>
+        </div>
+    </form>
+</div>    
+
+
+
+
+<!-- Employee Table -->
+<div class="card shadow-sm border-0 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light text-uppercase small text-muted">
+                <tr>
+                    <th class="ps-4 py-3">ID</th>
+                    <th>Age</th>
+                    <th>MaritalStatus</th>
+                    <th>OverTime</th>
+                    <th>Job Role</th>
+                    <th>Stock Option Level</th>
+                    <th>Monthly Income</th>
+                    <th class="pe-4 text-center">Attrition Status</th>
+                </tr>
+            </thead>
+            <tbody class="border-top-0">
+                {% for emp in historical_data %}
+                <tr>
+                    <td class="ps-4 fw-medium text-muted">{{ emp.emp_id }}</td>
+                    <td>{{ emp.Age }}</td>
+                    <td class="fw-bold text-dark">{{ emp.MaritalStatus }}</td>
+                    <td><span class="badge bg-light text-dark border">{{ emp.OverTime }}</span></td>
+                    <td>{{ emp.JobRole }}</td>
+                    <td>{{ emp.StockOptionLevel }}</td>
+                    <td>{{ emp.MonthlyIncome }}</td>
+                    <td class="pe-4 text-center">
+                        {% if "Yes" in emp.Attrition or "Likely to Leave" in emp.Attrition %}
+                            <span class="badge rounded-pill px-3 py-2 fw-normal bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">
+                                <i class="fa-solid fa-xmark me-1"></i> {{ emp.Attrition }}
+                            </span>
+                        {% else %}
+                            <span class="badge rounded-pill px-3 py-2 fw-normal bg-success bg-opacity-10 text-success border border-success border-opacity-25">
+                                <i class="fa-solid fa-check me-1"></i> {{ emp.Attrition }}
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center p-5 text-muted">
+                        <i class="fa-solid fa-magnifying-glass fa-2x mb-3 d-block"></i>
+                        No employees found matching your filters.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Footer/Pagination -->
+   <!-- <div class="card-footer bg-white py-3 border-top-0">
+        <nav>
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link border-0 text-muted" href="?page=1&status={{ status_filter }}&search={{ search_query }}"><i class="fa-solid fa-angles-left"></i></a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link border-0 text-muted" href="?page={{ page_obj.previous_page_number }}&status={{ status_filter }}&search={{ search_query }}"><i class="fa-solid fa-angle-left"></i></a>
+                </li>
+                {% endif %}
+        
+                <li class="page-item disabled"><span class="page-link border-0 text-dark fw-bold">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+        
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link border-0 text-muted" href="?page={{ page_obj.next_page_number }}&status={{ status_filter }}&search={{ search_query }}"><i class="fa-solid fa-angle-right"></i></a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link border-0 text-muted" href="?page={{ page_obj.paginator.num_pages }}&status={{ status_filter }}&search={{ search_query }}"><i class="fa-solid fa-angles-right"></i></a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+</div>    -->
+{% endblock %}
