@@ -276,24 +276,30 @@ Make sure you have Python 3.x and Git installed on your system.
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd YOUR-REPO-NAME
+git clone [https://github.com/dhimanad2004/Employee-Attrition-Prediction.git](https://github.com/dhimanad2004/Employee-Attrition-Prediction.git)
+cd Employee-Attrition-Prediction
 ```
 
 ### 2. Create and Activate a Virtual Environment
 
+**Windows (Command Prompt):**
+
+```bash
+python -m venv emp_env
+emp_env\Scripts\activate.bat
+```
 **Windows (PowerShell):**
 
 ```bash
-python -m venv env
-.\env\Scripts\Activate.ps1
+python -m venv emp_env
+.\emp_env\Scripts\Activate.ps1
 ```
 
 **Mac / Linux:**
 
 ```bash
-python3 -m venv env
-source env/bin/activate
+python3 -m venv emp_env
+source emp_env/bin/activate
 ```
 
 ### 3. Install Dependencies
@@ -317,7 +323,7 @@ python manage.py runserver
 Open your browser and navigate to:
 
 ```text
-http://127.0.0.1:8000/
+Visit http://127.0.0.1:8000/ in your browser.
 ```
 
 ---
