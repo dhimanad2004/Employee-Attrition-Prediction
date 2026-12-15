@@ -63,7 +63,7 @@ def home(request):
     
 
     #attrition rate
-    rate=round((non_active/total_records)*100)
+    rate = round((non_active / total_records) * 100) if total_records > 0 else 0
     
 
 
