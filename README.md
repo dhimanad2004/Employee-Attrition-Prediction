@@ -1,6 +1,8 @@
 # Employee Attrition Prediction
 
 An end-to-end Machine Learning-based web application developed using Django to predict employee attrition. The application integrates a classification model to determine whether an employee is likely to leave an organization or stay, along with the estimated probability of employee attrition in percentage.
+
+
 Live link:- https://employee-attrition-prediction-sh3y.onrender.com/
 
 ## Features
